@@ -45,3 +45,7 @@ jobs:
       run: cd samples/python && ../../venv/bin/python test_lib.py && cd ../..
     - name: Run the Python test (C interface)
       run: cd samples/python && ../../venv/bin/python test_lib_c.py && cd ../..
+    - name: Rebuild and install the Python module (attest + attest-legacy)
+      run: cd lib-py && VIRTUAL_ENV='../venv' ../venv/bin/maturin develop --features attest,attest-legacy && cd ..
+    - name: Run the Python test (Python interface, attest + attest-legacy)
+      run: cd samples/python && ../../venv/bin/python test_lib.py --attest --attest-legacy && cd ../..

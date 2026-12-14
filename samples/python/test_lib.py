@@ -2,7 +2,19 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+import sys
+
 import dlccryptlib_py
+
+# Pass --attest and/or --attest-legacy if the module was built with the feature of the same name.
+# Each signing function must be present with its feature, and absent without it.
+attest = '--attest' in sys.argv[1:]
+attest_legacy = '--attest-legacy' in sys.argv[1:]
+for name, expected in [
+    ('sign_attestation_with_derived_nonces', attest),
+    ('sign_schnorr_with_nonce', attest_legacy),
+]:
+    assert hasattr(dlccryptlib_py, name) == expected, f"{name}: expected present={expected}"
 
 xpub = dlccryptlib_py.init('sample_secret.sec', 'password')
 print('Library initialized, xpub', xpub)
@@ -23,15 +35,16 @@ nonce1_pub = "027d1d1ba0982c4f81b22b56b3fe5099706c7fc9a080db31ec4bd8bfcb7d8cb3af
 print('Nonce 1 (pub)', nonce1_pub)
 nonce2_sec = "c8473a73c5b617ed7adad27139e4e512cf6cb154722892ab9aecd7c497029fcd"
 
-# Sign the event id with nonce1
-sig = dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce1_sec, 0, 0)
-print('Signature:  ', sig)
+if attest_legacy:
+    # Sign the event id with nonce1
+    sig = dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce1_sec, 0, 0)
+    print('Signature:  ', sig)
 
-# Sign again (same nonce)
-print('Sign again: ', dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce1_sec, 0, 0))
+    # Sign again (same nonce)
+    print('Sign again: ', dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce1_sec, 0, 0))
 
-# Sign with different nonce
-print('Sign with other nonce: ', dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce2_sec, 0, 0))
+    # Sign with different nonce
+    print('Sign with other nonce: ', dlccryptlib_py.sign_schnorr_with_nonce(event_id, nonce2_sec, 0, 0))
 
 # Derived nonces: deterministic, from the master secret, the Oracle pubkey, the event ID and the digit index.
 # The secret nonces never leave the library.
@@ -44,12 +57,13 @@ assert dlccryptlib_py.create_derived_nonces(0, 0, pubkey0, event_id, 4) == nonce
 assert dlccryptlib_py.verify_derived_nonces(0, 0, pubkey0, event_id, 4, nonces)
 assert not dlccryptlib_py.verify_derived_nonces(0, 0, pubkey0, "other_event", 4, nonces)
 
-# Attest the value 9534. An event must be attested only once: signing another outcome for it reveals the Oracle key.
-attestation = dlccryptlib_py.sign_attestation_with_derived_nonces(0, 0, pubkey0, event_id, 4, template, "9534", nonces)
-print('Attestation', attestation)
-sigs = attestation.split(" ")
-assert len(sigs) == 4
-assert dlccryptlib_py.verify_schnorr("Outcome:btcusd1741474920:0:9", sigs[0], 0, 0)
+if attest:
+    # Attest the value 9534. An event must be attested only once: signing another outcome for it reveals the Oracle key.
+    attestation = dlccryptlib_py.sign_attestation_with_derived_nonces(0, 0, pubkey0, event_id, 4, template, "9534", nonces)
+    print('Attestation', attestation)
+    sigs = attestation.split(" ")
+    assert len(sigs) == 4
+    assert dlccryptlib_py.verify_schnorr("Outcome:btcusd1741474920:0:9", sigs[0], 0, 0)
 
 # Wrong index for the pubkey: error
 try:

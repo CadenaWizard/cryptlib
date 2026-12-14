@@ -113,6 +113,8 @@ pub fn verify_derived_nonces(
 /// Return the signatures, separated by spaces.
 /// WARNING: signing two different outcomes for the same event reveals the Oracle secret key.
 /// The caller has to make sure an event is attested only once.
+/// Only available with the `attest` feature.
+#[cfg(feature = "attest")]
 #[pyfunction]
 pub fn sign_attestation_with_derived_nonces(
     index4: u32,
@@ -138,6 +140,8 @@ pub fn sign_attestation_with_derived_nonces(
 }
 
 /// Sign a message using Schnorr, with a nonce, using a child key
+/// Only available with the `attest-legacy` feature.
+#[cfg(feature = "attest-legacy")]
 #[pyfunction]
 pub fn sign_schnorr_with_nonce(
     msg: String,
@@ -291,7 +295,9 @@ fn dlccryptlib_py(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sign_hash_ecdsa, m)?)?;
     m.add_function(wrap_pyfunction!(create_derived_nonces, m)?)?;
     m.add_function(wrap_pyfunction!(verify_derived_nonces, m)?)?;
+    #[cfg(feature = "attest")]
     m.add_function(wrap_pyfunction!(sign_attestation_with_derived_nonces, m)?)?;
+    #[cfg(feature = "attest-legacy")]
     m.add_function(wrap_pyfunction!(sign_schnorr_with_nonce, m)?)?;
     m.add_function(wrap_pyfunction!(verify_schnorr, m)?)?;
     m.add_function(wrap_pyfunction!(combine_pubkeys, m)?)?;

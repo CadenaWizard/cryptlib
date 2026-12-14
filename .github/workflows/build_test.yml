@@ -31,7 +31,21 @@ jobs:
           samples/rust -> target
     - name: Build the library
       run: cargo build
+    - name: Build the library (attest)
+      run: cargo build --features attest
+    - name: Build the library (attest-legacy)
+      run: cargo build --features attest-legacy
+    - name: Build the library (attest + attest-legacy)
+      run: cargo build --features attest,attest-legacy
     - name: Run unit tests
       run: cargo test
+    - name: Run unit tests (attest)
+      run: cargo test --features attest
+    - name: Run unit tests (attest-legacy)
+      run: cargo test --features attest-legacy
+    - name: Run unit tests (attest + attest-legacy)
+      run: cargo test --features attest,attest-legacy
     - name: Build and run sample/rust
       run: cd samples/rust && cargo run && cargo test
+    - name: Build and run sample/rust (attest)
+      run: cd samples/rust && cargo run --features attest && cargo test --features attest

@@ -26,6 +26,9 @@ Guidance for AI coding agents working in this repository.
 
 ```
 cargo build && cargo test
+cargo test --features attest
+cargo test --features attest-legacy
+cargo test --features attest,attest-legacy
 cd samples/rust && cargo run && cargo test && cd ../..
 ```
 
@@ -35,6 +38,7 @@ Run `cargo fmt` before finishing a change.
 
 ## Conventions
 
+- `sign_attestation_with_derived_nonces` is behind the `attest` feature, `sign_schnorr_with_nonce` behind `attest-legacy` (independent, both off by default); their shared helpers are compiled if either is on. All four combinations must build without new warnings and pass the tests.
 - A new or changed public function goes into the facade in `lib.rs` **and** into the Python wrapper in `lib-py/src/`. Add a `_c` variant where the C interface needs it.
 - Facade functions return `Result<String, String>`. Lists are passed as space-separated hex strings.
 - Keep [README.md](README.md) (functionality list) and [MODEL.md](MODEL.md) in sync with behavior changes.
