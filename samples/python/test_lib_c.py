@@ -2,7 +2,8 @@
 # Distributed under the MIT software license, see the accompanying
 # file COPYING or http://www.opensource.org/licenses/mit-license.php.
 #
-# Test the dlccryptlib library through its C-style interface
+# Test the dlccryptlib library through its C bindings (lib-cbind).
+# Build them first: cd lib-cbind && cargo build
 # Test the methods used by the app
 
 import os
@@ -14,14 +15,14 @@ class RustInterface:
         try:
             if hasattr(sys, 'getandroidapilevel'):
                 # Running on Android
-                self.lib = cdll.LoadLibrary("libdlccryptlib_py.so")
+                self.lib = cdll.LoadLibrary("libdlccryptlib_cbind.so")
             else:
                 # Local dev environment
-                dev_path = "../../lib-py/target/debug/libdlccryptlib_py.so"
+                dev_path = "../../lib-cbind/target/debug/libdlccryptlib_cbind.so"
                 if os.path.exists(dev_path):
                     self.lib = cdll.LoadLibrary(os.path.abspath(dev_path))
                 else:
-                    self.lib = cdll.LoadLibrary("libdlccryptlib_py.so")
+                    self.lib = cdll.LoadLibrary("libdlccryptlib_cbind.so")
         except OSError as e:
             raise RuntimeError(f"Could not load Rust shared library: {e}")
 

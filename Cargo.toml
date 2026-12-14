@@ -7,8 +7,6 @@ license = "MIT"
 
 [lib]
 name = "dlccryptlib"
-# Dual crate type, cdylib needed for C-style linking
-crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bip39 = "2.1.0"

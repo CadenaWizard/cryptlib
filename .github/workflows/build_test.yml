@@ -28,6 +28,7 @@ jobs:
       with:
         workspaces: |
           . -> target
+          lib-cbind -> target
           samples/rust -> target
     - name: Build the library
       run: cargo build
@@ -45,6 +46,8 @@ jobs:
       run: cargo test --features attest-legacy
     - name: Run unit tests (attest + attest-legacy)
       run: cargo test --features attest,attest-legacy
+    - name: Build the C bindings
+      run: cd lib-cbind && cargo build
     - name: Build and run sample/rust
       run: cd samples/rust && cargo run && cargo test
     - name: Build and run sample/rust (attest)
