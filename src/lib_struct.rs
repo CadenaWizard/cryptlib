@@ -2,11 +2,14 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
+use crate::adaptor_signature::sign_schnorr_with_nonce_sec;
 use crate::adaptor_signature::{
     create_cet_adaptor_signatures, create_final_cet_signature, create_final_cet_signatures,
-    derive_nonce_secret, digit_message, sign_hash_ecdsa_with_key, sign_schnorr_with_nonce_sec,
-    validate_digit_string_template, verify_cet_adaptor_signatures, verify_schnorr,
+    derive_nonce_secret, sign_hash_ecdsa_with_key, verify_cet_adaptor_signatures, verify_schnorr,
 };
+#[cfg(feature = "attest")]
+use crate::adaptor_signature::{digit_message, validate_digit_string_template};
 use crate::hd_wallet_storage::HDWalletStorage;
 
 use bitcoin::bip32::Xpub;
@@ -244,6 +247,7 @@ impl Lib {
     /// WARNING: signing two different outcomes for the same `(oracle_pubkey, event_id)`
     /// reveals the Oracle secret key, as the same nonces are used.
     /// The library keeps no state, so the caller has to make sure an event is attested only once.
+    #[cfg(feature = "attest")]
     pub(crate) fn sign_attestation_with_derived_nonces(
         &self,
         index4: u32,
@@ -298,6 +302,7 @@ impl Lib {
     }
 
     /// Sign a message using Schnorr, using a child key
+    #[cfg(feature = "attest-legacy")]
     pub(crate) fn sign_schnorr_with_nonce(
         &self,
         msg: &str,
@@ -473,6 +478,7 @@ fn check_num_nonces(nonces: &Vec<PublicKey>, num_digits: u8) -> Result<(), Strin
 }
 
 /// Parse the digit values of an outcome, one decimal character for each digit (e.g. "0096300")
+#[cfg(feature = "attest")]
 fn parse_digit_values(digit_values: &str, num_digits: u8) -> Result<Vec<u8>, String> {
     if digit_values.len() != num_digits as usize {
         return Err(format!(

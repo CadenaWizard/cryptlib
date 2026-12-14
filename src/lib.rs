@@ -166,6 +166,9 @@ pub fn verify_derived_nonces(
 ///
 /// WARNING: signing two different outcomes for the same event reveals the Oracle secret key.
 /// The library keeps no state, so the caller has to make sure an event is attested only once.
+///
+/// Only available with the `attest` feature.
+#[cfg(feature = "attest")]
 pub fn sign_attestation_with_derived_nonces(
     index4: u32,
     index5: u32,
@@ -200,7 +203,9 @@ pub fn sign_attestation_with_derived_nonces(
         .join(" "))
 }
 
-// Schnorr signing with nonce
+/// Schnorr signing with nonce.
+/// Only available with the `attest-legacy` feature.
+#[cfg(feature = "attest-legacy")]
 pub fn sign_schnorr_with_nonce(
     msg: &str,
     nonce_sec_hex: &str,

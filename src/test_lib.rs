@@ -6,10 +6,13 @@ use crate::adaptor_signature::{
     create_digit_adaptor_sig_point, derive_nonce_secret, digit_message,
     validate_digit_string_template, verify_ecdsa_signature,
 };
+#[cfg(feature = "attest")]
+use crate::sign_attestation_with_derived_nonces;
+#[cfg(feature = "attest-legacy")]
+use crate::sign_schnorr_with_nonce;
 use crate::{
     combine_pubkeys, combine_seckeys, create_derived_nonces, get_public_key, init_with_entropy,
-    keypair_from_sec_key_hex, sign_attestation_with_derived_nonces, sign_schnorr_with_nonce,
-    verify_derived_nonces, verify_public_key, verify_schnorr, Lib,
+    keypair_from_sec_key_hex, verify_derived_nonces, verify_public_key, verify_schnorr, Lib,
 };
 use bitcoin::hex::DisplayHex;
 use bitcoin::secp256k1::{Keypair, PublicKey, Secp256k1};
@@ -431,8 +434,10 @@ fn test_verify_derived_nonces() {
     .is_err());
 }
 
+#[cfg(feature = "attest")]
 const EVENT_TEMPLATE: &str = "Outcome:btcusd1741474920:{digit_index}:{digit_outcome}";
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_sign_attestation_with_derived_nonces_lib() {
     let secp = Secp256k1::new();
@@ -506,6 +511,7 @@ fn test_sign_attestation_with_derived_nonces_lib() {
     assert_eq!(sigs3, sigs);
 }
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_sign_attestation_with_derived_nonces_lib_errors() {
     let lib = oracle3_lib();
@@ -714,6 +720,7 @@ fn test_sign_attestation_with_derived_nonces_lib_errors() {
         .is_err());
 }
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_sign_attestation_with_derived_nonces() {
     let _xpub = init_with_entropy(DUMMY_ENTROPY_STR, DEFAULT_NETWORK).unwrap();
@@ -777,6 +784,7 @@ fn test_sign_attestation_with_derived_nonces() {
 /// Full round trip: CET adaptor signatures created against the derived nonces
 /// can be decrypted with the attestation signatures
 /// Return the Oracle pubkey used.
+#[cfg(feature = "attest")]
 fn derived_nonces_round_trip(oracle_index5: u32) -> PublicKey {
     let digits = 4 as u8;
     let cet_wildcard = "95**";
@@ -874,6 +882,7 @@ fn derived_nonces_round_trip(oracle_index5: u32) -> PublicKey {
     oracle_pubkey
 }
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_create_final_cet_sigs_derived_nonces_full() {
     // Run with several Oracle keys, so that keys with both even and odd Y are covered
@@ -885,6 +894,7 @@ fn test_create_final_cet_sigs_derived_nonces_full() {
     assert_eq!(prefixes.len(), 2);
 }
 
+#[cfg(feature = "attest-legacy")]
 #[test]
 fn test_sign_schnorr_with_nonce() {
     let _xpub = init_with_entropy(DUMMY_ENTROPY_STR, DEFAULT_NETWORK).unwrap();
@@ -918,21 +928,23 @@ fn test_verify_schnorr() {
     assert_eq!(verify_res, true);
 
     // Signature created here
-    let nonce = "0123450000000000006897528962743076432965432697856340567500000100";
-    let sig = sign_schnorr_with_nonce(msg, nonce, 0, 0).unwrap();
-
-    let verify_res = verify_schnorr(msg, &sig, 0, 0).unwrap();
-    assert_eq!(verify_res, true);
+    #[cfg(feature = "attest-legacy")]
+    {
+        let nonce = "0123450000000000006897528962743076432965432697856340567500000100";
+        let sig = sign_schnorr_with_nonce(msg, nonce, 0, 0).unwrap();
+        let verify_res = verify_schnorr(msg, &sig, 0, 0).unwrap();
+        assert_eq!(verify_res, true);
+    }
 
     // Verify with different key index
-    let verify_res = verify_schnorr(msg, &sig, 0, 1).unwrap();
+    let verify_res = verify_schnorr(msg, &sig1, 0, 1).unwrap();
     assert_eq!(verify_res, false);
-    let verify_res = verify_schnorr(msg, &sig, 1, 0).unwrap();
+    let verify_res = verify_schnorr(msg, &sig1, 1, 0).unwrap();
     assert_eq!(verify_res, false);
 
     // Verify with a different message
     let msg2 = "This is ANOTHER message";
-    let verify_res = verify_schnorr(msg2, &sig, 0, 0).unwrap();
+    let verify_res = verify_schnorr(msg2, &sig1, 0, 0).unwrap();
     assert_eq!(verify_res, false);
 }
 
@@ -1266,6 +1278,7 @@ fn test_verify_cet_adaptor_sigs() {
         .unwrap();
 }
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_create_final_cet_sigs_full() {
     let event_id = "btcusd1741474920";
@@ -1413,6 +1426,7 @@ fn test_create_final_cet_sigs() {
     assert!(verif_res2);
 }
 
+#[cfg(feature = "attest")]
 #[test]
 fn test_create_final_cet_sig_full() {
     let event_id = "btcusd1741474920";

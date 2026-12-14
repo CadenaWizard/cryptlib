@@ -8,14 +8,18 @@ use bitcoin::key::{Keypair, Secp256k1};
 use bitcoin::secp256k1::ecdsa::Signature;
 use bitcoin::secp256k1::{Message, PublicKey, SecretKey, XOnlyPublicKey};
 use bitcoin::EcdsaSighashType;
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
 use core::ptr;
+use secp256k1_sys::CPtr;
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
 use secp256k1_sys::{
     types::{c_int, c_uchar, c_void, size_t},
-    CPtr, SchnorrSigExtraParams,
+    SchnorrSigExtraParams,
 };
 use secp256k1_zkp::schnorr::Signature as SchnorrSignature;
 use secp256k1_zkp::{EcdsaAdaptorSignature, Scalar, Signing, Verification};
 
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
 extern "C" fn constant_nonce_fn(
     nonce32: *mut c_uchar,
     _msg32: *const c_uchar,
@@ -33,6 +37,7 @@ extern "C" fn constant_nonce_fn(
 }
 
 /// Create a Schnorr signature using the provided nonce
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
 pub(crate) fn schnorrsig_sign_with_nonce<S: Signing>(
     secp: &Secp256k1<S>,
     msg: &Message,
@@ -106,6 +111,7 @@ pub(crate) fn schnorr_pubkey_to_pubkey(
 }
 
 /// Sign a message using Schnorr, using a key
+#[cfg(any(feature = "attest", feature = "attest-legacy"))]
 pub(crate) fn sign_schnorr_with_nonce_sec<S: Signing>(
     secp: &Secp256k1<S>,
     keypair: &Keypair,

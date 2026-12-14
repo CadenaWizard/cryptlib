@@ -6,3 +6,6 @@ edition = "2021"
 [dependencies]
 #dlccryptlib = "1.9.5"
 dlccryptlib = { path = "../../" }
+
+[features]
+attest = ["dlccryptlib/attest"]

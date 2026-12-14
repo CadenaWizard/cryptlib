@@ -12,3 +12,8 @@ name = "dlccryptlib_py"
 #dlccryptlib = "3.0.1"
 dlccryptlib = { path = "../" }
 pyo3 = { version = "0.30.1" }
+
+[features]
+# Signing features for the Oracle, see dlccryptlib
+attest = ["dlccryptlib/attest"]
+attest-legacy = ["dlccryptlib/attest-legacy"]

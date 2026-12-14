@@ -19,3 +19,9 @@ secp256k1-zkp = "0.11.0"
 [features]
 default = ["std"]
 std = ["bitcoin/std", "secp256k1-zkp/rand-std"]
+# The signing features are needed only by the Oracle. They are off by default,
+# so that signing with a given nonce is not compiled into other applications.
+# Oracle attestation signing, with derived nonces (`sign_attestation_with_derived_nonces`)
+attest = []
+# Legacy: Schnorr signing with a nonce given by the caller (`sign_schnorr_with_nonce`)
+attest-legacy = []
