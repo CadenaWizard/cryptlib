@@ -1,14 +1,12 @@
 [package]
 name = "dlccryptlib"
-version = "3.1.0"
+version = "4.0.0"
 edition = "2021"
 description = "Library for working with DLC's with adaptor signatures (Discrete Log Contracts), by Cadena Bitcoin"
 license = "MIT"
 
 [lib]
 name = "dlccryptlib"
-# Dual crate type, cdylib needed for C-style linking
-crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bip39 = "2.1.0"

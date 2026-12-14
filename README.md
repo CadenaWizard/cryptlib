@@ -23,7 +23,7 @@ The library is written in Rust (a programming environment popular for crypto imp
 - Verify CET adaptor signatures (batch)
 - Create final CET signatures from the Oracle's attestation: decrypt the counterparty's adaptor signature and add our own signature, or only decrypt
 
-All functions are available from Rust and Python (subject to the feature flags below). The C interface covers a subset (initialization with entropy, XPUB, public key, address, hash signing, CET adaptor signature creation).
+All functions are available from Rust and Python (subject to the feature flags below). The C interface (a separate library, `lib-cbind`) covers a subset (initialization with entropy, XPUB, public key, address, hash signing, CET adaptor signature creation).
 
 
 ### Feature flags
@@ -61,6 +61,12 @@ VIRTUAL_ENV="./venv" ./venv/bin/maturin develop
 ```
 
 Add `--features attest,attest-legacy` to `maturin develop` to include the Oracle signing functions.
+
+To build the C bindings (dynamic and static library):
+
+```
+cd lib-cbind && cargo build
+```
 
 ## Samples
 

@@ -14,12 +14,13 @@ Guidance for AI coding agents working in this repository.
 
 ## Layout
 
-- [src/lib.rs](src/lib.rs): public API. Facade functions with string (hex) parameters and results, using a global library instance. The C interface (`*_c` functions) is at the end of this file.
+- [src/lib.rs](src/lib.rs): public API. Facade functions with string (hex) parameters and results, using a global library instance.
 - [src/lib_struct.rs](src/lib_struct.rs): the `Lib` struct behind the facade (keys, nonces, signing).
 - [src/adaptor_signature.rs](src/adaptor_signature.rs): Schnorr with a given nonce, signature points, CET adaptor signatures, final CET signatures.
 - [src/hd_wallet_storage.rs](src/hd_wallet_storage.rs), [src/secret_entropy_storage.rs](src/secret_entropy_storage.rs): seed loading and HD key derivation.
 - [src/test_lib.rs](src/test_lib.rs): unit tests.
 - [lib-py/](lib-py/): Python wrapper (pyo3, built with maturin).
+- [lib-cbind/](lib-cbind/): C bindings (`*_c` functions), wrappers only.
 - [samples/rust/](samples/rust/), [samples/python/](samples/python/): samples, also run as tests in CI.
 
 ## Build and test
@@ -29,6 +30,7 @@ cargo build && cargo test
 cargo test --features attest
 cargo test --features attest-legacy
 cargo test --features attest,attest-legacy
+cd lib-cbind && cargo build && cd ..
 cd samples/rust && cargo run && cargo test && cd ../..
 ```
 
@@ -39,7 +41,7 @@ Run `cargo fmt` before finishing a change.
 ## Conventions
 
 - `sign_attestation_with_derived_nonces` is behind the `attest` feature, `sign_schnorr_with_nonce` behind `attest-legacy` (independent, both off by default); their shared helpers are compiled if either is on. All four combinations must build without new warnings and pass the tests.
-- A new or changed public function goes into the facade in `lib.rs` **and** into the Python wrapper in `lib-py/src/`. Add a `_c` variant where the C interface needs it.
+- A new or changed public function goes into the facade in `lib.rs` **and** into the Python wrapper in `lib-py/src/`. Add a `_c` variant in `lib-cbind/src/` where the C interface needs it.
 - Facade functions return `Result<String, String>`. Lists are passed as space-separated hex strings.
 - Keep [README.md](README.md) (functionality list) and [MODEL.md](MODEL.md) in sync with behavior changes.
 - Terms: what MODEL.md calls a digit *pattern* (e.g. `0096***`) is a *wildcard* in the code (`interval_wildcards`, `cet_value_wildcard`). The Oracle's *attestation* is `oracle_signatures` in the code.

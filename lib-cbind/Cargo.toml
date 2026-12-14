@@ -1,0 +1,15 @@
+[package]
+name = "dlccryptlib-cbind"
+version = "4.0.0"
+edition = "2021"
+description = "C bindings for the library for working with DLC's with adaptor signatures (Discrete Log Contracts), by Cadena Bitcoin"
+license = "MIT"
+
+[lib]
+name = "dlccryptlib_cbind"
+# For C-style linking: dynamic and static library
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+#dlccryptlib = "4.0.0"
+dlccryptlib = { path = "../" }
